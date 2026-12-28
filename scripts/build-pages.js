@@ -311,6 +311,10 @@ const ORG_PAGES = new Map(); // 기관 ID(orgKey) → { instId, count }
     const ids = new Set();
     for (const r of JSON.parse(fs.readFileSync(path.join(ROOT, 'raw', 'courses-all.json'), 'utf8')))
       if (r.instId && r.startDate && r.startDate < todayKST) ids.add(r.instId);
+    // 오늘 수집이 «사라진 과정 정리»로 과정을 지운 학원도 사유 확인분이다(과정 가드의 pruned-ids.json과 같은 원칙).
+    // 수집이 끊기거나 검사에 걸린 날은 목록이 비므로 진짜 결손은 그대로 센다.
+    const prunedFile = path.join(ROOT, 'raw', 'pruned-org-ids.json');
+    if (fs.existsSync(prunedFile)) for (const id of JSON.parse(fs.readFileSync(prunedFile, 'utf8'))) ids.add(id);
     return ids;
   })();
   guardPages(path.join(PUB, 'o'), [...ORG_PAGES.values()].map(p => p.instId), { label: '학원', max: 40, expected: expiredOrgIds });
